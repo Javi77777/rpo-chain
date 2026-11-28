@@ -1,5 +1,5 @@
 {
-  "app_name": "\u003cappd\u003e",
+  "app_name": "<appd>",
   "app_version": "",
   "genesis_time": "2026-11-28T21:41:53.702948569Z",
   "chain_id": "rpo-testnet-1",
@@ -51,6 +51,16 @@
           "pub_key": null,
           "account_number": "4",
           "sequence": "0"
+        },
+        {
+          "@type": "/cosmos.auth.v1beta1.BaseAccount",
+          "address": "rpo1qrrp347x6ke7fzf6z2tlrqpywn7rrkq86xh5wt",
+          "pub_key": {
+            "@type": "/cosmos.crypto.secp256k1.PubKey",
+            "key": "Aksc30eyzf+ynT0e3YABQjiPLd84v0xCfC4041maq+tR"
+          },
+          "account_number": "5",
+          "sequence": "0"
         }
       ]
     },
@@ -86,7 +96,7 @@
           "coins": [
             {
               "denom": "urpo",
-              "amount": "350000000000000"
+              "amount": "10000000000000"
             }
           ]
         },
@@ -105,6 +115,15 @@
             {
               "denom": "urpo",
               "amount": "5000000000000"
+            }
+          ]
+        },
+        {
+          "address": "rpo1qrrp347x6ke7fzf6z2tlrqpywn7rrkq86xh5wt",
+          "coins": [
+            {
+              "denom": "urpo",
+              "amount": "340000000000000"
             }
           ]
         }
