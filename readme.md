@@ -22,9 +22,14 @@ Total supply genesis: **500.000.000 RPO** (500.000.000.000.000 urpo).
 
 | Alokasi | Jumlah | % |
 |---|---|---|
-| Mining emission | 350.000.000 RPO | 70% |
+| Mining emission | 10.000.000 RPO | 2% |
+| Reserve (top-up mining) | 340.000.000 RPO | 68% |
 | Ekosistem | 100.000.000 RPO | 20% |
 | Tim (locked) | 50.000.000 RPO | 10% |
+
+Perubahan 29 Nov 2026: jatah mining dikurangi 350 jt → 10 jt RPO — sisanya
+340 jt RPO dipindah ke akun `reserve` (cadangan untuk top-up mining nanti
+kalau kurang). Total supply tetap 500.000.000 RPO.
 
 Pembagian akun genesis (semua key FRESH, dibuat khusus untuk chain ini,
 bukan reuse wallet mana pun):
@@ -33,7 +38,8 @@ bukan reuse wallet mana pun):
 |---|---|---|
 | Validator `alice` | `rpo1zy4cegm7s60tvt7u9hwt542zm8xlxesvuv6cq7` | 5.000.000 RPO |
 | Faucet `bob` | `rpo17n03ec0lw0pn03ducsd2a5uvpgsvt2hlts3vjd` | 5.000.000 RPO |
-| Mining pool `mining` | `rpo107r56aq3adcawrnjzx5q0zrhfdd74rrfh97wwh` | 350.000.000 RPO |
+| Mining pool `mining` | `rpo107r56aq3adcawrnjzx5q0zrhfdd74rrfh97wwh` | 10.000.000 RPO |
+| Reserve `reserve` | `rpo1qrrp347x6ke7fzf6z2tlrqpywn7rrkq86xh5wt` | 340.000.000 RPO |
 | Tim `team` | `rpo1u5rdd772rc4m8uapetg9sh7pshtgka3mpyghge` | 50.000.000 RPO |
 | Ekosistem `ecosystem` | `rpo1y0t8fl5x4gg0fln8wt863uuplfkjy8sa0ujnk6` | 90.000.000 RPO |
 
