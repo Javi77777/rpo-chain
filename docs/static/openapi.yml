@@ -1,0 +1,6 @@
+openapi: 3.0.0
+info:
+  title: RPO Chain API
+  description: RPO Chain (rpo-testnet-1) — Cosmos SDK REST / gRPC-gateway API. OpenAPI spec placeholder generated at scaffold time; regenerate with `ignite generate openapi` once proto tooling is installed.
+  version: 1.0.0
+paths: {}
