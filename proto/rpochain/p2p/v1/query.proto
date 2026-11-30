@@ -1,0 +1,63 @@
+syntax = "proto3";
+package rpochain.p2p.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/p2p/types";
+
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "rpochain/p2p/v1/params.proto";
+import "rpochain/p2p/v1/offer.proto";
+
+// Query defines the p2p module query service.
+service Query {
+  // Params returns the module params.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (google.api.http).get = "/rpochain/p2p/v1/params";
+  }
+  // Offer returns one offer by id.
+  rpc Offer(QueryOfferRequest) returns (QueryOfferResponse) {
+    option (google.api.http).get = "/rpochain/p2p/v1/offer/{id}";
+  }
+  // Offers returns offers, optionally filtered by side, maker, or status.
+  rpc Offers(QueryOffersRequest) returns (QueryOffersResponse) {
+    option (google.api.http).get = "/rpochain/p2p/v1/offers";
+  }
+  // OrderBook returns open asks (sell) and bids (buy), sorted by price.
+  rpc OrderBook(QueryOrderBookRequest) returns (QueryOrderBookResponse) {
+    option (google.api.http).get = "/rpochain/p2p/v1/orderbook";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryOfferRequest {
+  uint64 id = 1;
+}
+
+message QueryOfferResponse {
+  Offer offer = 1;
+}
+
+message QueryOffersRequest {
+  string side = 1;
+  string maker = 2;
+  string status = 3;
+  cosmos.base.query.v1beta1.PageRequest pagination = 4;
+}
+
+message QueryOffersResponse {
+  repeated Offer offers = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryOrderBookRequest {}
+
+message QueryOrderBookResponse {
+  repeated Offer asks = 1 [(gogoproto.nullable) = false];
+  repeated Offer bids = 2 [(gogoproto.nullable) = false];
+}
