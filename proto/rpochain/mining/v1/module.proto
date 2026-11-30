@@ -1,0 +1,18 @@
+syntax = "proto3";
+package rpochain.mining.v1;
+
+import "cosmos/app/v1alpha1/module.proto";
+
+option go_package = "github.com/Javi77777/rpo-chain/x/mining/types";
+
+// Module is the config object for the mining module (depinject).
+message Module {
+  option (cosmos.app.v1alpha1.module) = {
+    go_import: "github.com/Javi77777/rpo-chain/x/mining"
+  };
+
+  // authority defines the custom module authority (gov account by default).
+  string authority = 1;
+  // operator is the address allowed to activate free rigs (oracle operator).
+  string operator = 2;
+}
