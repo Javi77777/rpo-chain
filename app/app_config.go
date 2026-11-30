@@ -53,6 +53,10 @@ import (
 	ibcexported "github.com/cosmos/ibc-go/v8/modules/core/exported"
 	"google.golang.org/protobuf/types/known/durationpb"
 
+	miningmodulev1 "github.com/Javi77777/rpo-chain/x/mining/types"
+	p2pmodulev1 "github.com/Javi77777/rpo-chain/x/p2p/types"
+	dexmodulev1 "github.com/Javi77777/rpo-chain/x/dex/types"
+
 	// this line is used by starport scaffolding # stargate/app/moduleImport
 )
 
@@ -90,6 +94,9 @@ var (
 		consensustypes.ModuleName,
 		circuittypes.ModuleName,
 		// chain modules
+		miningmodulev1.ModuleName,
+		p2pmodulev1.ModuleName,
+		dexmodulev1.ModuleName,
 		// this line is used by starport scaffolding # stargate/app/initGenesis
 	}
 
@@ -152,6 +159,9 @@ var (
 		{Account: ibctransfertypes.ModuleName, Permissions: []string{authtypes.Minter, authtypes.Burner}},
 		{Account: ibcfeetypes.ModuleName},
 		{Account: icatypes.ModuleName},
+		{Account: miningmodulev1.ModuleName},
+		{Account: p2pmodulev1.ModuleName},
+		{Account: dexmodulev1.ModuleName, Permissions: []string{authtypes.Minter, authtypes.Burner}},
 		// this line is used by starport scaffolding # stargate/app/maccPerms
 	}
 
@@ -286,6 +296,18 @@ var (
             {
                 Name:   circuittypes.ModuleName,
                 Config: appconfig.WrapAny(&circuitmodulev1.Module{}),
+            },
+            {
+                Name:   miningmodulev1.ModuleName,
+                Config: appconfig.WrapAny(&miningmodulev1.Module{}),
+            },
+            {
+                Name:   p2pmodulev1.ModuleName,
+                Config: appconfig.WrapAny(&p2pmodulev1.Module{}),
+            },
+            {
+                Name:   dexmodulev1.ModuleName,
+                Config: appconfig.WrapAny(&dexmodulev1.Module{}),
             },
 			// this line is used by starport scaffolding # stargate/app/moduleConfig
 		},
