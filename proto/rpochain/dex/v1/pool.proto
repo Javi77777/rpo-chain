@@ -1,0 +1,16 @@
+syntax = "proto3";
+package rpochain.dex.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/dex/types";
+
+// Pool is the single RPO/mock-USDT constant-product AMM pool.
+message Pool {
+  // reserve_urpo is the RPO reserve (urpo).
+  string reserve_urpo = 1;
+  // reserve_uusdt is the mock USDT reserve (uusdt).
+  string reserve_uusdt = 2;
+  // total_shares is the total LP shares outstanding (dexlp).
+  string total_shares = 3;
+  // total_fees_urpo is the cumulative swap fees collected (urpo).
+  string total_fees_urpo = 4;
+}
