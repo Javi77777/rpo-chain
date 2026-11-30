@@ -1,0 +1,23 @@
+syntax = "proto3";
+package rpochain.p2p.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/p2p/types";
+
+// Offer is one P2P order-book entry (RPO <-> mock USDT).
+// price is uusdt per 1 RPO as an integer string (e.g. "700" = $0.0007/RPO).
+// amount_urpo is the total RPO in the offer (whole RPO only: multiple of 1e6 urpo).
+message Offer {
+  uint64 id = 1;
+  // maker bech32 address (rpo1...)
+  string maker = 2;
+  // side: "buy" or "sell"
+  string side = 3;
+  // price in uusdt per 1 RPO (integer string).
+  string price = 4;
+  // amount_urpo is the RPO amount in the offer (urpo, whole RPO).
+  string amount_urpo = 5;
+  // status: "open", "filled", "cancelled"
+  string status = 6;
+  // created_time unix seconds (block time at creation)
+  int64 created_time = 7;
+}
