@@ -1,0 +1,50 @@
+syntax = "proto3";
+package rpochain.dex.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/dex/types";
+
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+import "rpochain/dex/v1/params.proto";
+import "rpochain/dex/v1/pool.proto";
+
+// Query defines the dex module query service.
+service Query {
+  // Params returns the module params.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (google.api.http).get = "/rpochain/dex/v1/params";
+  }
+  // Pool returns the pool state and spot price.
+  rpc Pool(QueryPoolRequest) returns (QueryPoolResponse) {
+    option (google.api.http).get = "/rpochain/dex/v1/pool";
+  }
+  // Quote returns the expected swap output for a given input.
+  rpc Quote(QueryQuoteRequest) returns (QueryQuoteResponse) {
+    option (google.api.http).get = "/rpochain/dex/v1/quote";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryPoolRequest {}
+
+message QueryPoolResponse {
+  Pool pool = 1;
+  // spot_price_uusdt_per_rpo is the current marginal price (uusdt per RPO).
+  string spot_price_uusdt_per_rpo = 2;
+}
+
+message QueryQuoteRequest {
+  string in_denom = 1;
+  string in_amount = 2;
+  string out_denom = 3;
+}
+
+message QueryQuoteResponse {
+  string out_amount = 1;
+  string fee_urpo = 2;
+}
