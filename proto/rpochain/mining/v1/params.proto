@@ -1,0 +1,28 @@
+syntax = "proto3";
+package rpochain.mining.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/mining/types";
+
+// Params defines the mining module parameters.
+message Params {
+  // rates_urpo_per_day maps tier -> reward in urpo per day.
+  // tiers: free, h1, h5, junior, mini, lite, pro, max
+  repeated TierAmount rates_urpo_per_day = 1;
+  // contract duration in seconds (10 days = 864000)
+  uint64 contract_duration_seconds = 2;
+  // rent in urpo per 10-day contract per tier.
+  // Pricing at $0.0007/RPO: junior 357.14 RPO, mini 600, lite 1114.29,
+  // pro 1785.71, max 2142.86, free/h1/h5 0 (h1/h5 are holder tiers).
+  repeated TierAmount rent_urpo = 3;
+  // operator address allowed to activate free rigs (oracle operator).
+  // Empty means no one can activate free rigs.
+  string operator = 4;
+  // authority (gov module account) allowed to update params.
+  string authority = 5;
+}
+
+// TierAmount is a tier name plus an integer amount (urpo) as a string.
+message TierAmount {
+  string tier = 1;
+  string amount = 2;
+}
