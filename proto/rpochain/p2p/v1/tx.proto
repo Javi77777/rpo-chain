@@ -1,0 +1,71 @@
+syntax = "proto3";
+package rpochain.p2p.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/p2p/types";
+
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+import "rpochain/p2p/v1/params.proto";
+
+// Msg defines the p2p module message service.
+service Msg {
+  // CreateOffer posts a buy or sell offer, locking the maker's funds in escrow.
+  rpc CreateOffer(MsgCreateOffer) returns (MsgCreateOfferResponse);
+  // CancelOffer cancels an open offer and refunds the escrow to the maker.
+  rpc CancelOffer(MsgCancelOffer) returns (MsgCancelOfferResponse);
+  // AcceptOffer fills an open offer in full. The taker pays a 0.3% fee in RPO.
+  rpc AcceptOffer(MsgAcceptOffer) returns (MsgAcceptOfferResponse);
+  // UpdateParams updates the module params (authority/gov only).
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+}
+
+// MsgCreateOffer posts a buy or sell offer.
+message MsgCreateOffer {
+  option (cosmos.msg.v1.signer) = "maker";
+  string maker = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // side: "buy" or "sell"
+  string side = 2;
+  // price in uusdt per 1 RPO (integer string, e.g. "2500").
+  string price = 3;
+  // amount_urpo is the RPO amount (urpo, whole RPO only).
+  string amount_urpo = 4;
+}
+
+message MsgCreateOfferResponse {
+  uint64 offer_id = 1;
+}
+
+// MsgCancelOffer cancels an open offer.
+message MsgCancelOffer {
+  option (cosmos.msg.v1.signer) = "maker";
+  string maker = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 offer_id = 2;
+}
+
+message MsgCancelOfferResponse {}
+
+// MsgAcceptOffer fills an open offer in full.
+message MsgAcceptOffer {
+  option (cosmos.msg.v1.signer) = "taker";
+  string taker = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 offer_id = 2;
+}
+
+message MsgAcceptOfferResponse {
+  // rpo_amount_urpo is the RPO that changed hands.
+  string rpo_amount_urpo = 1;
+  // usdt_amount_uusdt is the mock USDT that changed hands.
+  string usdt_amount_uusdt = 2;
+  // fee_urpo is the 0.3% taker fee paid in RPO.
+  string fee_urpo = 3;
+}
+
+// MsgUpdateParams updates the module params.
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Params params = 2 [(gogoproto.nullable) = false];
+}
+
+message MsgUpdateParamsResponse {}
