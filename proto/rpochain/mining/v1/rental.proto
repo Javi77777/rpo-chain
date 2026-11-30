@@ -1,0 +1,22 @@
+syntax = "proto3";
+package rpochain.mining.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/mining/types";
+
+// Rental is one rig rental (one tier) held by one renter.
+message Rental {
+  // renter bech32 address (rpo1...)
+  string renter = 1;
+  // tier: free, junior, mini, lite, pro, max
+  string tier = 2;
+  // start_time unix seconds (block time at rental activation)
+  int64 start_time = 3;
+  // end_time unix seconds (start + contract duration)
+  int64 end_time = 4;
+  // last_claim_time unix seconds (accrual is measured from here)
+  int64 last_claim_time = 5;
+  // is_free is true for holder free rigs (no rent paid)
+  bool is_free = 6;
+  // total_claimed_urpo is the cumulative claimed amount (urpo, as string)
+  string total_claimed_urpo = 7;
+}
