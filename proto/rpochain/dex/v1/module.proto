@@ -1,0 +1,16 @@
+syntax = "proto3";
+package rpochain.dex.v1;
+
+import "cosmos/app/v1alpha1/module.proto";
+
+option go_package = "github.com/Javi77777/rpo-chain/x/dex/types";
+
+// Module is the config object for the dex module (depinject).
+message Module {
+  option (cosmos.app.v1alpha1.module) = {
+    go_import: "github.com/Javi77777/rpo-chain/x/dex"
+  };
+
+  // authority defines the custom module authority (gov account by default).
+  string authority = 1;
+}
