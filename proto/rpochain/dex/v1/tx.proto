@@ -1,0 +1,75 @@
+syntax = "proto3";
+package rpochain.dex.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/dex/types";
+
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+import "rpochain/dex/v1/params.proto";
+
+// Msg defines the dex module message service.
+service Msg {
+  // Swap swaps one denom for the other at the pool rate.
+  rpc Swap(MsgSwap) returns (MsgSwapResponse);
+  // AddLiquidity adds RPO + mock USDT to the pool and mints LP shares.
+  rpc AddLiquidity(MsgAddLiquidity) returns (MsgAddLiquidityResponse);
+  // RemoveLiquidity burns LP shares and returns proportional reserves.
+  rpc RemoveLiquidity(MsgRemoveLiquidity) returns (MsgRemoveLiquidityResponse);
+  // UpdateParams updates the module params (authority/gov only).
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+}
+
+// MsgSwap swaps one denom for the other.
+message MsgSwap {
+  option (cosmos.msg.v1.signer) = "sender";
+  string sender = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // in_denom: "urpo" or "uusdt"
+  string in_denom = 2;
+  // in_amount in the in_denom's smallest unit.
+  string in_amount = 3;
+  // out_denom: the other denom.
+  string out_denom = 4;
+  // min_out_amount is the minimum acceptable output (slippage protection).
+  string min_out_amount = 5;
+}
+
+message MsgSwapResponse {
+  // out_amount is the amount received (out denom smallest unit).
+  string out_amount = 1;
+  // fee_urpo is the 0.3% swap fee taken in RPO.
+  string fee_urpo = 2;
+}
+
+// MsgAddLiquidity adds RPO + mock USDT to the pool.
+message MsgAddLiquidity {
+  option (cosmos.msg.v1.signer) = "provider";
+  string provider = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string urpo_amount = 2;
+  string uusdt_amount = 3;
+}
+
+message MsgAddLiquidityResponse {
+  string shares_minted = 1;
+}
+
+// MsgRemoveLiquidity burns LP shares for proportional reserves.
+message MsgRemoveLiquidity {
+  option (cosmos.msg.v1.signer) = "provider";
+  string provider = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string shares = 2;
+}
+
+message MsgRemoveLiquidityResponse {
+  string urpo_amount = 1;
+  string uusdt_amount = 2;
+}
+
+// MsgUpdateParams updates the module params.
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Params params = 2 [(gogoproto.nullable) = false];
+}
+
+message MsgUpdateParamsResponse {}
