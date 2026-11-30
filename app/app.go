@@ -75,6 +75,13 @@ import (
 	ibctransferkeeper "github.com/cosmos/ibc-go/v8/modules/apps/transfer/keeper"
 	ibckeeper "github.com/cosmos/ibc-go/v8/modules/core/keeper"
 
+	miningkeeper "github.com/Javi77777/rpo-chain/x/mining/keeper"
+	_ "github.com/Javi77777/rpo-chain/x/mining"
+	p2pkeeper "github.com/Javi77777/rpo-chain/x/p2p/keeper"
+	_ "github.com/Javi77777/rpo-chain/x/p2p"
+	dexkeeper "github.com/Javi77777/rpo-chain/x/dex/keeper"
+	_ "github.com/Javi77777/rpo-chain/x/dex"
+
 	// this line is used by starport scaffolding # stargate/app/moduleImport
 
 	"github.com/Javi77777/rpo-chain/docs"
@@ -139,6 +146,10 @@ type App struct {
 	ScopedICAControllerKeeper capabilitykeeper.ScopedKeeper
 	ScopedICAHostKeeper       capabilitykeeper.ScopedKeeper
 	ScopedKeepers             map[string]capabilitykeeper.ScopedKeeper
+
+	MiningKeeper miningkeeper.Keeper
+	P2PKeeper    p2pkeeper.Keeper
+	DexKeeper    dexkeeper.Keeper
 
 	// this line is used by starport scaffolding # stargate/app/keeperDeclaration
 
@@ -243,6 +254,9 @@ func New(
 		&app.NFTKeeper,
 		&app.GroupKeeper,
 		&app.CircuitBreakerKeeper,
+		&app.MiningKeeper,
+		&app.P2PKeeper,
+		&app.DexKeeper,
 		// this line is used by starport scaffolding # stargate/app/keeperDefinition
 	); err != nil {
 		panic(err)
