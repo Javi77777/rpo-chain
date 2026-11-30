@@ -1,0 +1,20 @@
+syntax = "proto3";
+package rpochain.p2p.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/p2p/types";
+
+// Params defines the p2p module parameters.
+message Params {
+  // fee_bps is the taker fee in basis points (30 = 0.3%), paid in RPO.
+  uint32 fee_bps = 1;
+  // rpo_denom is the RPO base denom (urpo).
+  string rpo_denom = 2;
+  // usdt_denom is the mock USDT denom on testnet (uusdt).
+  // TESTNET ONLY: mock USDT, NOT real USDT. At mainnet this is swapped
+  // for real IBC USDT from Noble mainnet.
+  string usdt_denom = 3;
+  // min_amount_urpo is the minimum offer size in urpo (1 RPO = 1_000_000).
+  string min_amount_urpo = 4;
+  // authority (gov module account) allowed to update params.
+  string authority = 5;
+}
