@@ -1,0 +1,16 @@
+syntax = "proto3";
+package rpochain.p2p.v1;
+
+import "cosmos/app/v1alpha1/module.proto";
+
+option go_package = "github.com/Javi77777/rpo-chain/x/p2p/types";
+
+// Module is the config object for the p2p module (depinject).
+message Module {
+  option (cosmos.app.v1alpha1.module) = {
+    go_import: "github.com/Javi77777/rpo-chain/x/p2p"
+  };
+
+  // authority defines the custom module authority (gov account by default).
+  string authority = 1;
+}
