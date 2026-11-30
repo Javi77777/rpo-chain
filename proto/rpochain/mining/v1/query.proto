@@ -1,0 +1,66 @@
+syntax = "proto3";
+package rpochain.mining.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/mining/types";
+
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "rpochain/mining/v1/params.proto";
+import "rpochain/mining/v1/rental.proto";
+
+// Query defines the mining module query service.
+service Query {
+  // Params returns the module params.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (google.api.http).get = "/rpochain/mining/v1/params";
+  }
+  // Rental returns one rental by renter + tier.
+  rpc Rental(QueryRentalRequest) returns (QueryRentalResponse) {
+    option (google.api.http).get = "/rpochain/mining/v1/rental/{renter}/{tier}";
+  }
+  // Rentals returns rentals, optionally filtered by renter.
+  rpc Rentals(QueryRentalsRequest) returns (QueryRentalsResponse) {
+    option (google.api.http).get = "/rpochain/mining/v1/rentals";
+  }
+  // Pool returns the mining pool status (module account balance + paid out).
+  rpc Pool(QueryPoolRequest) returns (QueryPoolResponse) {
+    option (google.api.http).get = "/rpochain/mining/v1/pool";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryRentalRequest {
+  string renter = 1;
+  string tier = 2;
+}
+
+message QueryRentalResponse {
+  Rental rental = 1;
+  // pending_urpo is the currently accrued (unclaimed) amount.
+  string pending_urpo = 2;
+}
+
+message QueryRentalsRequest {
+  string renter = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryRentalsResponse {
+  repeated Rental rentals = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryPoolRequest {}
+
+message QueryPoolResponse {
+  // pool_balance_urpo is the module account urpo balance.
+  string pool_balance_urpo = 1;
+  // total_paid_urpo is the cumulative amount paid out as rewards.
+  string total_paid_urpo = 2;
+}
