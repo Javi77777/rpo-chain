@@ -44,23 +44,6 @@
           "pub_key": null,
           "account_number": "3",
           "sequence": "0"
-        },
-        {
-          "@type": "/cosmos.auth.v1beta1.BaseAccount",
-          "address": "rpo1y0t8fl5x4gg0fln8wt863uuplfkjy8sa0ujnk6",
-          "pub_key": null,
-          "account_number": "4",
-          "sequence": "0"
-        },
-        {
-          "@type": "/cosmos.auth.v1beta1.BaseAccount",
-          "address": "rpo1qrrp347x6ke7fzf6z2tlrqpywn7rrkq86xh5wt",
-          "pub_key": {
-            "@type": "/cosmos.crypto.secp256k1.PubKey",
-            "key": "Aksc30eyzf+ynT0e3YABQjiPLd84v0xCfC4041maq+tR"
-          },
-          "account_number": "5",
-          "sequence": "0"
         }
       ]
     },
@@ -78,16 +61,11 @@
           "coins": [
             {
               "denom": "urpo",
-              "amount": "5000000000000"
-            }
-          ]
-        },
-        {
-          "address": "rpo1y0t8fl5x4gg0fln8wt863uuplfkjy8sa0ujnk6",
-          "coins": [
+              "amount": "10000000000000"
+            },
             {
-              "denom": "urpo",
-              "amount": "90000000000000"
+              "denom": "uusdt",
+              "amount": "5000000000"
             }
           ]
         },
@@ -96,7 +74,7 @@
           "coins": [
             {
               "denom": "urpo",
-              "amount": "10000000000000"
+              "amount": "100000000000000"
             }
           ]
         },
@@ -105,7 +83,7 @@
           "coins": [
             {
               "denom": "urpo",
-              "amount": "50000000000000"
+              "amount": "880000000000000"
             }
           ]
         },
@@ -114,16 +92,11 @@
           "coins": [
             {
               "denom": "urpo",
-              "amount": "5000000000000"
-            }
-          ]
-        },
-        {
-          "address": "rpo1qrrp347x6ke7fzf6z2tlrqpywn7rrkq86xh5wt",
-          "coins": [
+              "amount": "10000000000000"
+            },
             {
-              "denom": "urpo",
-              "amount": "340000000000000"
+              "denom": "uusdt",
+              "amount": "5000000000"
             }
           ]
         }
@@ -131,7 +104,11 @@
       "supply": [
         {
           "denom": "urpo",
-          "amount": "500000000000000"
+          "amount": "1000000000000000"
+        },
+        {
+          "denom": "uusdt",
+          "amount": "10000000000"
         }
       ],
       "denom_metadata": [
@@ -234,7 +211,7 @@
                 },
                 "value": {
                   "denom": "urpo",
-                  "amount": "100000000000"
+                  "amount": "1000000000000"
                 }
               }
             ],
@@ -267,7 +244,7 @@
             "tip": null
           },
           "signatures": [
-            "emj3B8n/zUpjHAhv0wJKCAw3VDfIp0OeNtmzDyeNNiUYgM4a/YH5n2HTEQPeNELVsRLX9msJad6pWdEsf7iSPA=="
+            "mTeHAuPJfYBeYomLw9jbTqOB+j6BicPCGw4OoQ9IkfAmQHxzqbb7Tg70HOzS0lqEtMEu4Gh7Miw/vdQmtRPlKA=="
           ]
         }
       ]
@@ -440,7 +417,68 @@
       "total_escrowed": []
     },
     "upgrade": {},
-    "vesting": {}
+    "vesting": {},
+    "mining": {
+      "params": {
+        "rates_urpo_per_day": [
+          {
+            "tier": "free",
+            "amount": "5000000"
+          },
+          {
+            "tier": "junior",
+            "amount": "33000000"
+          },
+          {
+            "tier": "mini",
+            "amount": "350000000"
+          },
+          {
+            "tier": "lite",
+            "amount": "700000000"
+          },
+          {
+            "tier": "pro",
+            "amount": "1150000000"
+          },
+          {
+            "tier": "max",
+            "amount": "1500000000"
+          }
+        ],
+        "contract_duration_seconds": "1296000",
+        "rent_urpo": [
+          {
+            "tier": "free",
+            "amount": "0"
+          },
+          {
+            "tier": "junior",
+            "amount": "200000000"
+          },
+          {
+            "tier": "mini",
+            "amount": "2000000000"
+          },
+          {
+            "tier": "lite",
+            "amount": "3600000000"
+          },
+          {
+            "tier": "pro",
+            "amount": "6000000000"
+          },
+          {
+            "tier": "max",
+            "amount": "7200000000"
+          }
+        ],
+        "operator": "",
+        "authority": "rpo10d07y265gmmuvt4z0w9aw880jnsr700jlpv64g"
+      },
+      "rentals": [],
+      "total_paid_urpo": "0"
+    }
   },
   "consensus": {
     "params": {
