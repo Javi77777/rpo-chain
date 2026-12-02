@@ -1,0 +1,121 @@
+syntax = "proto3";
+package rpochain.rponft.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/rponft/types";
+
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "rpochain/rponft/v1/params.proto";
+import "rpochain/rponft/v1/nft_meta.proto";
+
+// Query defines the rponft module query service.
+service Query {
+  // Params returns the module params.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (google.api.http).get = "/rpochain/rponft/v1/params";
+  }
+  // Token returns one token (NFT + sale/provenance metadata + live owner).
+  rpc Token(QueryTokenRequest) returns (QueryTokenResponse) {
+    option (google.api.http).get = "/rpochain/rponft/v1/token/{class_id}/{token_id}";
+  }
+  // TokensByOwner returns all tokens owned by an address, optionally
+  // filtered to one class.
+  rpc TokensByOwner(QueryTokensByOwnerRequest) returns (QueryTokensByOwnerResponse) {
+    option (google.api.http).get = "/rpochain/rponft/v1/tokens_by_owner/{owner}";
+  }
+  // TokensByClass returns all tokens of one class.
+  rpc TokensByClass(QueryTokensByClassRequest) returns (QueryTokensByClassResponse) {
+    option (google.api.http).get = "/rpochain/rponft/v1/tokens_by_class/{class_id}";
+  }
+  // Balance returns the per-class NFT counts owned by an address.
+  rpc Balance(QueryBalanceRequest) returns (QueryBalanceResponse) {
+    option (google.api.http).get = "/rpochain/rponft/v1/balance/{owner}";
+  }
+  // Stats returns per-class supply plus collected fees and revenue.
+  rpc Stats(QueryStatsRequest) returns (QueryStatsResponse) {
+    option (google.api.http).get = "/rpochain/rponft/v1/stats";
+  }
+}
+
+// TokenView is the flat read view of one NFT: x/nft ownership joined with
+// the rponft sale/provenance record. The game and Worker should read this.
+message TokenView {
+  string class_id = 1;
+  string token_id = 2;
+  string variant = 3;
+  string owner = 4;
+  string price_urpo = 5;
+  string fee_urpo = 6;
+  string net_urpo = 7;
+  bool paid = 8;
+  string origin = 9;
+  string ref = 10;
+  int64 minted_height = 11;
+  int64 minted_time = 12;
+  string uri = 13;
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryTokenRequest {
+  string class_id = 1;
+  string token_id = 2;
+}
+
+message QueryTokenResponse {
+  TokenView token = 1;
+}
+
+message QueryTokensByOwnerRequest {
+  string owner = 1;
+  // class_id filters to one class; empty means all classes.
+  string class_id = 2;
+  cosmos.base.query.v1beta1.PageRequest pagination = 3;
+}
+
+message QueryTokensByOwnerResponse {
+  repeated TokenView tokens = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryTokensByClassRequest {
+  string class_id = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryTokensByClassResponse {
+  repeated TokenView tokens = 1 [(gogoproto.nullable) = false];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryBalanceRequest {
+  string owner = 1;
+}
+
+message QueryBalanceResponse {
+  repeated ClassBalance balances = 1 [(gogoproto.nullable) = false];
+  uint64 total = 2;
+}
+
+message ClassBalance {
+  string class_id = 1;
+  uint64 count = 2;
+}
+
+message QueryStatsRequest {}
+
+message QueryStatsResponse {
+  repeated ClassSupply supplies = 1 [(gogoproto.nullable) = false];
+  string fees_collected_urpo = 2;
+  string revenue_collected_urpo = 3;
+}
+
+message ClassSupply {
+  string class_id = 1;
+  uint64 supply = 2;
+}

@@ -1,0 +1,43 @@
+syntax = "proto3";
+package rpochain.rponft.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/rponft/types";
+
+// TokenMeta is the rponft module's per-token record. Ownership itself lives
+// in the x/nft ledger (single source of truth); this record holds the sale
+// and provenance data the game and Worker need.
+message TokenMeta {
+  // class_id is the x/nft class, e.g. "plot-crop" or "land-small".
+  string class_id = 1;
+  // token_id is the sequential id inside the class ("1", "2", ...).
+  // Display id for the game/UI: class_id + "-" + token_id.
+  string token_id = 2;
+  // variant is the plot kind (crop/livestock/metal) or land tier
+  // (small/medium/large/prime/district).
+  string variant = 3;
+  // price_urpo is the full price paid (purchase) or list price at mint time
+  // (retroactive, informational only).
+  string price_urpo = 4;
+  // fee_urpo is the 3% fee portion of the price.
+  string fee_urpo = 5;
+  // net_urpo is price minus fee.
+  string net_urpo = 6;
+  // paid is true when the buyer paid on-chain (purchase); false for
+  // retroactive mints (already paid in-game before the module existed).
+  bool paid = 7;
+  // origin is "purchase" or "retroactive".
+  string origin = 8;
+  // ref is an optional provenance reference, e.g. "game:plot:12" or
+  // "armada:rpo1..." for retroactive mints. Empty for purchases.
+  string ref = 9;
+  // minted_height is the block height of the mint.
+  int64 minted_height = 10;
+  // minted_time is the block time (unix seconds) of the mint.
+  int64 minted_time = 11;
+}
+
+// ClassSequence tracks the next token id to mint for one class.
+message ClassSequence {
+  string class_id = 1;
+  uint64 next_token_id = 2;
+}

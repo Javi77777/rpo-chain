@@ -1,0 +1,21 @@
+syntax = "proto3";
+package rpochain.rponft.v1;
+
+import "cosmos/app/v1alpha1/module.proto";
+
+option go_package = "github.com/Javi77777/rpo-chain/x/rponft/types";
+
+// Module is the config object for the rponft module (depinject).
+message Module {
+  option (cosmos.app.v1alpha1.module) = {
+    go_import: "github.com/Javi77777/rpo-chain/x/rponft"
+  };
+
+  // authority defines the custom module authority (gov account by default).
+  string authority = 1;
+  // retro_minter is the address allowed to mint retroactive NFTs (team ops).
+  // Empty means only the gov authority can retro-mint. This is a bootstrap
+  // value: once params are set on-chain (MsgUpdateParams), the params value
+  // takes over. Mainnet must set its own operator here (or leave empty).
+  string retro_minter = 2;
+}

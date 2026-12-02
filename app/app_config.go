@@ -53,10 +53,10 @@ import (
 	ibcexported "github.com/cosmos/ibc-go/v8/modules/core/exported"
 	"google.golang.org/protobuf/types/known/durationpb"
 
+	dexmodulev1 "github.com/Javi77777/rpo-chain/x/dex/types"
 	miningmodulev1 "github.com/Javi77777/rpo-chain/x/mining/types"
 	p2pmodulev1 "github.com/Javi77777/rpo-chain/x/p2p/types"
-	dexmodulev1 "github.com/Javi77777/rpo-chain/x/dex/types"
-
+	rponftmodulev1 "github.com/Javi77777/rpo-chain/x/rponft/types"
 	// this line is used by starport scaffolding # stargate/app/moduleImport
 )
 
@@ -97,14 +97,15 @@ var (
 		miningmodulev1.ModuleName,
 		p2pmodulev1.ModuleName,
 		dexmodulev1.ModuleName,
+		rponftmodulev1.ModuleName,
 		// this line is used by starport scaffolding # stargate/app/initGenesis
 	}
 
 	// During begin block slashing happens after distr.BeginBlocker so that
-    // there is nothing left over in the validator fee pool, so as to keep the
-    // CanWithdrawInvariant invariant.
-    // NOTE: staking module is required if HistoricalEntries param > 0
-    // NOTE: capability module's beginblocker must come before any modules using capabilities (e.g. IBC)
+	// there is nothing left over in the validator fee pool, so as to keep the
+	// CanWithdrawInvariant invariant.
+	// NOTE: staking module is required if HistoricalEntries param > 0
+	// NOTE: capability module's beginblocker must come before any modules using capabilities (e.g. IBC)
 	beginBlockers = []string{
 		// cosmos sdk modules
 		minttypes.ModuleName,
@@ -162,6 +163,7 @@ var (
 		{Account: miningmodulev1.ModuleName},
 		{Account: p2pmodulev1.ModuleName},
 		{Account: dexmodulev1.ModuleName, Permissions: []string{authtypes.Minter, authtypes.Burner}},
+		{Account: rponftmodulev1.ModuleName},
 		// this line is used by starport scaffolding # stargate/app/maccPerms
 	}
 
@@ -235,80 +237,92 @@ var (
 				}),
 			},
 			{
-                Name:   slashingtypes.ModuleName,
-                Config: appconfig.WrapAny(&slashingmodulev1.Module{}),
-            },
-            {
-                Name:   paramstypes.ModuleName,
-                Config: appconfig.WrapAny(&paramsmodulev1.Module{}),
-            },
-            {
-                Name:   "tx",
-                Config: appconfig.WrapAny(&txconfigv1.Config{}),
-            },
-            {
-                Name:   genutiltypes.ModuleName,
-                Config: appconfig.WrapAny(&genutilmodulev1.Module{}),
-            },
-            {
-                Name:   authz.ModuleName,
-                Config: appconfig.WrapAny(&authzmodulev1.Module{}),
-            },
-            {
-                Name:   upgradetypes.ModuleName,
-                Config: appconfig.WrapAny(&upgrademodulev1.Module{}),
-            },
-            {
-                Name:   distrtypes.ModuleName,
-                Config: appconfig.WrapAny(&distrmodulev1.Module{}),
-            },
-            {
-                Name:   evidencetypes.ModuleName,
-                Config: appconfig.WrapAny(&evidencemodulev1.Module{}),
-            },
-            {
-                Name:   minttypes.ModuleName,
-                Config: appconfig.WrapAny(&mintmodulev1.Module{}),
-            },
-            {
-                Name: group.ModuleName,
-                Config: appconfig.WrapAny(&groupmodulev1.Module{
-                    MaxExecutionPeriod: durationpb.New(time.Second * 1209600),
-                    MaxMetadataLen:     255,
-                }),
-            },
-            {
-                Name:   feegrant.ModuleName,
-                Config: appconfig.WrapAny(&feegrantmodulev1.Module{}),
-            },
-            {
-                Name:   govtypes.ModuleName,
-                Config: appconfig.WrapAny(&govmodulev1.Module{}),
-            },
-            {
-                Name:   crisistypes.ModuleName,
-                Config: appconfig.WrapAny(&crisismodulev1.Module{}),
-            },
-            {
-                Name:   consensustypes.ModuleName,
-                Config: appconfig.WrapAny(&consensusmodulev1.Module{}),
-            },
-            {
-                Name:   circuittypes.ModuleName,
-                Config: appconfig.WrapAny(&circuitmodulev1.Module{}),
-            },
-            {
-                Name:   miningmodulev1.ModuleName,
-                Config: appconfig.WrapAny(&miningmodulev1.Module{}),
-            },
-            {
-                Name:   p2pmodulev1.ModuleName,
-                Config: appconfig.WrapAny(&p2pmodulev1.Module{}),
-            },
-            {
-                Name:   dexmodulev1.ModuleName,
-                Config: appconfig.WrapAny(&dexmodulev1.Module{}),
-            },
+				Name:   slashingtypes.ModuleName,
+				Config: appconfig.WrapAny(&slashingmodulev1.Module{}),
+			},
+			{
+				Name:   paramstypes.ModuleName,
+				Config: appconfig.WrapAny(&paramsmodulev1.Module{}),
+			},
+			{
+				Name:   "tx",
+				Config: appconfig.WrapAny(&txconfigv1.Config{}),
+			},
+			{
+				Name:   genutiltypes.ModuleName,
+				Config: appconfig.WrapAny(&genutilmodulev1.Module{}),
+			},
+			{
+				Name:   authz.ModuleName,
+				Config: appconfig.WrapAny(&authzmodulev1.Module{}),
+			},
+			{
+				Name:   upgradetypes.ModuleName,
+				Config: appconfig.WrapAny(&upgrademodulev1.Module{}),
+			},
+			{
+				Name:   distrtypes.ModuleName,
+				Config: appconfig.WrapAny(&distrmodulev1.Module{}),
+			},
+			{
+				Name:   evidencetypes.ModuleName,
+				Config: appconfig.WrapAny(&evidencemodulev1.Module{}),
+			},
+			{
+				Name:   minttypes.ModuleName,
+				Config: appconfig.WrapAny(&mintmodulev1.Module{}),
+			},
+			{
+				Name: group.ModuleName,
+				Config: appconfig.WrapAny(&groupmodulev1.Module{
+					MaxExecutionPeriod: durationpb.New(time.Second * 1209600),
+					MaxMetadataLen:     255,
+				}),
+			},
+			{
+				Name:   feegrant.ModuleName,
+				Config: appconfig.WrapAny(&feegrantmodulev1.Module{}),
+			},
+			{
+				Name:   govtypes.ModuleName,
+				Config: appconfig.WrapAny(&govmodulev1.Module{}),
+			},
+			{
+				Name:   crisistypes.ModuleName,
+				Config: appconfig.WrapAny(&crisismodulev1.Module{}),
+			},
+			{
+				Name:   consensustypes.ModuleName,
+				Config: appconfig.WrapAny(&consensusmodulev1.Module{}),
+			},
+			{
+				Name:   circuittypes.ModuleName,
+				Config: appconfig.WrapAny(&circuitmodulev1.Module{}),
+			},
+			{
+				Name:   miningmodulev1.ModuleName,
+				Config: appconfig.WrapAny(&miningmodulev1.Module{}),
+			},
+			{
+				Name:   p2pmodulev1.ModuleName,
+				Config: appconfig.WrapAny(&p2pmodulev1.Module{}),
+			},
+			{
+				Name:   dexmodulev1.ModuleName,
+				Config: appconfig.WrapAny(&dexmodulev1.Module{}),
+			},
+			{
+				Name: rponftmodulev1.ModuleName,
+				Config: appconfig.WrapAny(&rponftmodulev1.Module{
+					// TESTNET ONLY bootstrap: bob (team test account) may
+					// retro-mint NFTs for plots/land bought before the
+					// module existed. Once params are set on-chain
+					// (MsgUpdateParams), the params retro_minter takes
+					// over. MAINNET MUST set its own operator here (or
+					// leave empty for gov-only retro-mints).
+					RetroMinter: "rpo17n03ec0lw0pn03ducsd2a5uvpgsvt2hlts3vjd",
+				}),
+			},
 			// this line is used by starport scaffolding # stargate/app/moduleConfig
 		},
 	})

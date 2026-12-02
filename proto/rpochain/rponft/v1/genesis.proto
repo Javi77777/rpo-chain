@@ -1,0 +1,15 @@
+syntax = "proto3";
+package rpochain.rponft.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/rponft/types";
+
+import "gogoproto/gogo.proto";
+import "rpochain/rponft/v1/params.proto";
+import "rpochain/rponft/v1/nft_meta.proto";
+
+// GenesisState defines the rponft module genesis state.
+message GenesisState {
+  Params params = 1 [(gogoproto.nullable) = false];
+  repeated TokenMeta tokens = 2 [(gogoproto.nullable) = false];
+  repeated ClassSequence next_sequences = 3 [(gogoproto.nullable) = false];
+}

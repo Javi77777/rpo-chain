@@ -1,0 +1,35 @@
+syntax = "proto3";
+package rpochain.rponft.v1;
+
+option go_package = "github.com/Javi77777/rpo-chain/x/rponft/types";
+
+// Params defines the rponft module parameters.
+message Params {
+  // plot_prices maps plot kind -> price in urpo (1 RPO = 1,000,000 urpo).
+  // kinds: crop, livestock, metal. All 1,000 RPO by user decision.
+  repeated VariantPrice plot_prices = 1;
+  // land_prices maps land tier -> price in urpo.
+  // tiers: small 20,250 / medium 101,250 / large 405,000 / prime 2,025,000 /
+  // district 10,125,000 RPO (user decision 2 Des).
+  repeated VariantPrice land_prices = 2;
+  // fee_bps is the fee taken from the price, in basis points (300 = 3%).
+  // The fee is INCLUDED in the price (user decision 2 Des): e.g. a 1,000 RPO
+  // plot splits into 30 RPO fee + 970 RPO net. Never added on top.
+  uint32 fee_bps = 3;
+  // fee_collector receives the fee portion at mint time. Empty means the fee
+  // stays in the module account (tracked as fees_collected_urpo) until the
+  // authority withdraws it via MsgWithdraw.
+  string fee_collector = 4;
+  // retro_minter is the address allowed to mint retroactive NFTs (team ops).
+  // Empty means only the gov authority can retro-mint.
+  string retro_minter = 5;
+  // authority (gov module account) allowed to update params.
+  string authority = 6;
+}
+
+// VariantPrice is a variant name (plot kind / land tier) plus a price in
+// urpo as a string.
+message VariantPrice {
+  string variant = 1;
+  string amount = 2;
+}

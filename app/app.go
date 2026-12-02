@@ -3,38 +3,24 @@ package app
 import (
 	"io"
 
+	_ "cosmossdk.io/api/cosmos/tx/config/v1" // import for side-effects
 	clienthelpers "cosmossdk.io/client/v2/helpers"
 	"cosmossdk.io/depinject"
 	"cosmossdk.io/log"
 	storetypes "cosmossdk.io/store/types"
+	_ "cosmossdk.io/x/circuit" // import for side-effects
 	circuitkeeper "cosmossdk.io/x/circuit/keeper"
+	_ "cosmossdk.io/x/evidence" // import for side-effects
 	evidencekeeper "cosmossdk.io/x/evidence/keeper"
 	feegrantkeeper "cosmossdk.io/x/feegrant/keeper"
-	upgradekeeper "cosmossdk.io/x/upgrade/keeper"
-	_ "cosmossdk.io/api/cosmos/tx/config/v1"          // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/auth/tx/config" // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/bank"           // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/consensus"      // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/distribution"   // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/mint"           // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/staking"        // import for side-effects
-	_ "cosmossdk.io/x/circuit"                                          // import for side-effects
-	_ "cosmossdk.io/x/evidence"                                         // import for side-effects
-	_ "cosmossdk.io/x/feegrant/module"                                  // import for side-effects
-	_ "cosmossdk.io/x/nft/module"										// import for side-effects
+	_ "cosmossdk.io/x/feegrant/module" // import for side-effects
 	nftkeeper "cosmossdk.io/x/nft/keeper"
-	_ "cosmossdk.io/x/upgrade"                                          // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/auth/vesting"                     // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/authz/module"                     // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/crisis"                           // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/group/module"                     // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/params"                           // import for side-effects
-	_ "github.com/cosmos/cosmos-sdk/x/slashing"                         // import for side-effects
-	_ "github.com/cosmos/ibc-go/modules/capability"                     // import for side-effects
-	_ "github.com/cosmos/ibc-go/v8/modules/apps/27-interchain-accounts" // import for side-effects
-	_ "github.com/cosmos/ibc-go/v8/modules/apps/29-fee"                 // import for side-effects
-	dbm "github.com/cosmos/cosmos-db"
+	_ "cosmossdk.io/x/nft/module" // import for side-effects
+	_ "cosmossdk.io/x/upgrade"    // import for side-effects
+	upgradekeeper "cosmossdk.io/x/upgrade/keeper"
+	upgradetypes "cosmossdk.io/x/upgrade/types"
 	abci "github.com/cometbft/cometbft/abci/types"
+	dbm "github.com/cosmos/cosmos-db"
 	"github.com/cosmos/cosmos-sdk/baseapp"
 	"github.com/cosmos/cosmos-sdk/client"
 	"github.com/cosmos/cosmos-sdk/codec"
@@ -43,17 +29,24 @@ import (
 	"github.com/cosmos/cosmos-sdk/server"
 	"github.com/cosmos/cosmos-sdk/server/api"
 	"github.com/cosmos/cosmos-sdk/server/config"
-	sdk "github.com/cosmos/cosmos-sdk/types"
 	servertypes "github.com/cosmos/cosmos-sdk/server/types"
+	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/module"
 	"github.com/cosmos/cosmos-sdk/x/auth"
 	authkeeper "github.com/cosmos/cosmos-sdk/x/auth/keeper"
 	authsims "github.com/cosmos/cosmos-sdk/x/auth/simulation"
+	_ "github.com/cosmos/cosmos-sdk/x/auth/tx/config" // import for side-effects
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
+	_ "github.com/cosmos/cosmos-sdk/x/auth/vesting" // import for side-effects
 	authzkeeper "github.com/cosmos/cosmos-sdk/x/authz/keeper"
+	_ "github.com/cosmos/cosmos-sdk/x/authz/module" // import for side-effects
+	_ "github.com/cosmos/cosmos-sdk/x/bank"         // import for side-effects
 	bankkeeper "github.com/cosmos/cosmos-sdk/x/bank/keeper"
+	_ "github.com/cosmos/cosmos-sdk/x/consensus" // import for side-effects
 	consensuskeeper "github.com/cosmos/cosmos-sdk/x/consensus/keeper"
+	_ "github.com/cosmos/cosmos-sdk/x/crisis" // import for side-effects
 	crisiskeeper "github.com/cosmos/cosmos-sdk/x/crisis/keeper"
+	_ "github.com/cosmos/cosmos-sdk/x/distribution" // import for side-effects
 	distrkeeper "github.com/cosmos/cosmos-sdk/x/distribution/keeper"
 	"github.com/cosmos/cosmos-sdk/x/genutil"
 	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
@@ -62,25 +55,35 @@ import (
 	govkeeper "github.com/cosmos/cosmos-sdk/x/gov/keeper"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 	groupkeeper "github.com/cosmos/cosmos-sdk/x/group/keeper"
+	_ "github.com/cosmos/cosmos-sdk/x/group/module" // import for side-effects
+	_ "github.com/cosmos/cosmos-sdk/x/mint"         // import for side-effects
 	mintkeeper "github.com/cosmos/cosmos-sdk/x/mint/keeper"
+	_ "github.com/cosmos/cosmos-sdk/x/params" // import for side-effects
 	paramsclient "github.com/cosmos/cosmos-sdk/x/params/client"
 	paramskeeper "github.com/cosmos/cosmos-sdk/x/params/keeper"
 	paramstypes "github.com/cosmos/cosmos-sdk/x/params/types"
+	_ "github.com/cosmos/cosmos-sdk/x/slashing" // import for side-effects
 	slashingkeeper "github.com/cosmos/cosmos-sdk/x/slashing/keeper"
+	_ "github.com/cosmos/cosmos-sdk/x/staking" // import for side-effects
 	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
+	_ "github.com/cosmos/ibc-go/modules/capability" // import for side-effects
 	capabilitykeeper "github.com/cosmos/ibc-go/modules/capability/keeper"
+	_ "github.com/cosmos/ibc-go/v8/modules/apps/27-interchain-accounts" // import for side-effects
 	icacontrollerkeeper "github.com/cosmos/ibc-go/v8/modules/apps/27-interchain-accounts/controller/keeper"
 	icahostkeeper "github.com/cosmos/ibc-go/v8/modules/apps/27-interchain-accounts/host/keeper"
+	_ "github.com/cosmos/ibc-go/v8/modules/apps/29-fee" // import for side-effects
 	ibcfeekeeper "github.com/cosmos/ibc-go/v8/modules/apps/29-fee/keeper"
 	ibctransferkeeper "github.com/cosmos/ibc-go/v8/modules/apps/transfer/keeper"
 	ibckeeper "github.com/cosmos/ibc-go/v8/modules/core/keeper"
 
-	miningkeeper "github.com/Javi77777/rpo-chain/x/mining/keeper"
-	_ "github.com/Javi77777/rpo-chain/x/mining"
-	p2pkeeper "github.com/Javi77777/rpo-chain/x/p2p/keeper"
-	_ "github.com/Javi77777/rpo-chain/x/p2p"
-	dexkeeper "github.com/Javi77777/rpo-chain/x/dex/keeper"
 	_ "github.com/Javi77777/rpo-chain/x/dex"
+	dexkeeper "github.com/Javi77777/rpo-chain/x/dex/keeper"
+	_ "github.com/Javi77777/rpo-chain/x/mining"
+	miningkeeper "github.com/Javi77777/rpo-chain/x/mining/keeper"
+	_ "github.com/Javi77777/rpo-chain/x/p2p"
+	p2pkeeper "github.com/Javi77777/rpo-chain/x/p2p/keeper"
+	_ "github.com/Javi77777/rpo-chain/x/rponft"
+	rponftkeeper "github.com/Javi77777/rpo-chain/x/rponft/keeper"
 
 	// this line is used by starport scaffolding # stargate/app/moduleImport
 
@@ -119,20 +122,20 @@ type App struct {
 	DistrKeeper           distrkeeper.Keeper
 	ConsensusParamsKeeper consensuskeeper.Keeper
 
-	SlashingKeeper        slashingkeeper.Keeper
-	MintKeeper            mintkeeper.Keeper
-	GovKeeper             *govkeeper.Keeper
-	CrisisKeeper          *crisiskeeper.Keeper
-	UpgradeKeeper         *upgradekeeper.Keeper
-	ParamsKeeper          paramskeeper.Keeper
-	AuthzKeeper           authzkeeper.Keeper
-	EvidenceKeeper        evidencekeeper.Keeper
-	FeeGrantKeeper        feegrantkeeper.Keeper
-	GroupKeeper           groupkeeper.Keeper
-	NFTKeeper             nftkeeper.Keeper
-	CircuitBreakerKeeper  circuitkeeper.Keeper
+	SlashingKeeper       slashingkeeper.Keeper
+	MintKeeper           mintkeeper.Keeper
+	GovKeeper            *govkeeper.Keeper
+	CrisisKeeper         *crisiskeeper.Keeper
+	UpgradeKeeper        *upgradekeeper.Keeper
+	ParamsKeeper         paramskeeper.Keeper
+	AuthzKeeper          authzkeeper.Keeper
+	EvidenceKeeper       evidencekeeper.Keeper
+	FeeGrantKeeper       feegrantkeeper.Keeper
+	GroupKeeper          groupkeeper.Keeper
+	NFTKeeper            nftkeeper.Keeper
+	CircuitBreakerKeeper circuitkeeper.Keeper
 
-    // IBC
+	// IBC
 	IBCKeeper           *ibckeeper.Keeper // IBC Keeper must be a pointer in the app, so we can SetRouter on it correctly
 	CapabilityKeeper    *capabilitykeeper.Keeper
 	IBCFeeKeeper        ibcfeekeeper.Keeper
@@ -150,6 +153,7 @@ type App struct {
 	MiningKeeper miningkeeper.Keeper
 	P2PKeeper    p2pkeeper.Keeper
 	DexKeeper    dexkeeper.Keeper
+	RPONFTKeeper rponftkeeper.Keeper
 
 	// this line is used by starport scaffolding # stargate/app/keeperDeclaration
 
@@ -160,7 +164,7 @@ type App struct {
 func init() {
 	var err error
 	clienthelpers.EnvPrefix = Name
-	DefaultNodeHome, err = clienthelpers.GetNodeHomeDirectory("."+Name)
+	DefaultNodeHome, err = clienthelpers.GetNodeHomeDirectory("." + Name)
 	if err != nil {
 		panic(err)
 	}
@@ -214,7 +218,7 @@ func New(
 			AppConfig(),
 			depinject.Supply(
 				appOpts, // supply app options
-				logger, // supply logger
+				logger,  // supply logger
 				// Supply with IBC keeper getter for the IBC modules with App Wiring.
 				// The IBC Keeper cannot be passed because it has not been initiated yet.
 				// Passing the getter, the app IBC Keeper will always be accessible.
@@ -257,6 +261,7 @@ func New(
 		&app.MiningKeeper,
 		&app.P2PKeeper,
 		&app.DexKeeper,
+		&app.RPONFTKeeper,
 		// this line is used by starport scaffolding # stargate/app/keeperDefinition
 	); err != nil {
 		panic(err)
@@ -300,6 +305,16 @@ func New(
 		}
 		return app.App.InitChainer(ctx, req)
 	})
+
+	// One-time store upgrade: the rponft module was added after genesis, so
+	// its store must be registered at the NEXT height (chain's last committed
+	// version was 5187 when the module was built, so upgrade at 5188).
+	// The loader only fires when upgradeHeight == lastVersion+1.
+	// After height 5188 this is a no-op. Do NOT remove it without checking
+	// the live chain height.
+	app.SetStoreLoader(upgradetypes.UpgradeStoreLoader(5188, &storetypes.StoreUpgrades{
+		Added: []string{"rponft"},
+	}))
 
 	if err := app.Load(loadLatest); err != nil {
 		return nil, err
