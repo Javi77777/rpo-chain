@@ -2,6 +2,8 @@ package types
 
 import (
 	"fmt"
+	"net/url"
+	"strings"
 
 	"cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -40,6 +42,7 @@ func DefaultParams() Params {
 		FeeCollector: "",
 		RetroMinter:  "",
 		Authority:    "",
+		BaseUri:      "",
 	}
 }
 
@@ -97,7 +100,33 @@ func (p Params) Validate() error {
 			return fmt.Errorf("invalid authority address: %w", err)
 		}
 	}
+	if p.BaseUri != "" {
+		if len(p.BaseUri) > 256 {
+			return fmt.Errorf("base_uri too long (max 256 chars)")
+		}
+		u, err := url.Parse(p.BaseUri)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			return fmt.Errorf("invalid base_uri %q: must be an absolute http(s) URL", p.BaseUri)
+		}
+	}
 	return nil
+}
+
+// TokenDisplayID returns the display id of a token: class id + "-" +
+// token id, e.g. "plot-crop-1". This is the file name (without ".json") of
+// the token's metadata JSON under base_uri.
+func TokenDisplayID(classID, tokenID string) string {
+	return classID + "-" + tokenID
+}
+
+// TokenURI returns the metadata URI for a token: base_uri + display id +
+// ".json". Empty when no base_uri is configured (tokens are minted with an
+// empty URI). A missing trailing slash on base_uri is tolerated.
+func (p Params) TokenURI(classID, tokenID string) string {
+	if p.BaseUri == "" {
+		return ""
+	}
+	return strings.TrimRight(p.BaseUri, "/") + "/" + TokenDisplayID(classID, tokenID) + ".json"
 }
 
 // PriceForVariant returns the price in urpo for a plot kind or land tier.

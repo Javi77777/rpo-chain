@@ -47,6 +47,14 @@ type Keeper struct {
 	// own operator (or leave it empty for gov-only retro-mints).
 	bootstrapRetroMinter string
 
+	// bootstrapBaseURI is the base_uri from the module config
+	// (app_config.go). Same bootstrap semantics as bootstrapRetroMinter:
+	// it applies only until params are first set on-chain (MsgUpdateParams).
+	// Testnet points it at the RPO site's nft/ directory so minted tokens
+	// carry a resolvable metadata URI; mainnet leaves it empty (or sets its
+	// own URL) and gov sets the on-chain value.
+	bootstrapBaseURI string
+
 	Schema           collections.Schema
 	Params           collections.Item[types.Params]
 	TokenMetas       collections.Map[string, types.TokenMeta]
@@ -64,6 +72,7 @@ func NewKeeper(
 	nk types.NFTKeeper,
 	authority string,
 	bootstrapRetroMinter string,
+	bootstrapBaseURI string,
 ) Keeper {
 	if addr := ak.GetModuleAddress(types.ModuleName); addr == nil {
 		panic(fmt.Sprintf("the x/%s module account has not been set", types.ModuleName))
@@ -78,6 +87,7 @@ func NewKeeper(
 		nftKeeper:            nk,
 		authority:            authority,
 		bootstrapRetroMinter: bootstrapRetroMinter,
+		bootstrapBaseURI:     bootstrapBaseURI,
 		Params:               collections.NewItem(sb, collections.NewPrefix(0), "params", codec.CollValue[types.Params](cdc)),
 		TokenMetas:           collections.NewMap(sb, collections.NewPrefix(1), "token_metas", collections.StringKey, codec.CollValue[types.TokenMeta](cdc)),
 		Sequences:            collections.NewMap(sb, collections.NewPrefix(2), "sequences", collections.StringKey, collections.Uint64Value),
@@ -106,7 +116,7 @@ func (k Keeper) Logger(ctx context.Context) log.Logger {
 
 // GetParams returns the module params. When no params have been set
 // on-chain yet (module added to a running chain), the defaults apply, with
-// the bootstrap retro_minter from the module config filled in.
+// the bootstrap retro_minter and base_uri from the module config filled in.
 func (k Keeper) GetParams(ctx context.Context) (types.Params, error) {
 	params, err := k.Params.Get(ctx)
 	if err != nil {
@@ -114,6 +124,9 @@ func (k Keeper) GetParams(ctx context.Context) (types.Params, error) {
 			p := types.DefaultParams()
 			if k.bootstrapRetroMinter != "" {
 				p.RetroMinter = k.bootstrapRetroMinter
+			}
+			if k.bootstrapBaseURI != "" {
+				p.BaseUri = k.bootstrapBaseURI
 			}
 			return p, nil
 		}
@@ -207,10 +220,17 @@ func (k Keeper) MintToken(
 		return types.TokenMeta{}, err
 	}
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
+	params, err := k.GetParams(ctx)
+	if err != nil {
+		return types.TokenMeta{}, err
+	}
+	// The token URI points at the off-chain metadata JSON:
+	// base_uri + <class-id>-<token-id> + ".json". Empty when no base_uri
+	// is configured (pre-metadata tokens keep an empty URI).
 	token := nft.NFT{
 		ClassId: classID,
 		Id:      tokenID,
-		Uri:     "",
+		Uri:     params.TokenURI(classID, tokenID),
 	}
 	if err := k.nftKeeper.Mint(ctx, token, receiver); err != nil {
 		return types.TokenMeta{}, err

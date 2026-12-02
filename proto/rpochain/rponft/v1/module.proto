@@ -18,4 +18,9 @@ message Module {
   // value: once params are set on-chain (MsgUpdateParams), the params value
   // takes over. Mainnet must set its own operator here (or leave empty).
   string retro_minter = 2;
+  // base_uri is the base URL of the off-chain metadata JSON files, e.g.
+  // "https://javi77777.github.io/rpo-mining/nft/". Bootstrap value: once
+  // params are set on-chain (MsgUpdateParams), the params value takes over.
+  // Mainnet must set its own URL here (or leave empty and set it via gov).
+  string base_uri = 3;
 }

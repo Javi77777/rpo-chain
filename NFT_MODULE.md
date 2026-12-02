@@ -1,6 +1,9 @@
 # RPO L1 NFT Module (`x/rponft`) — Phase 1: Chain Module Only
 
 Status: **implemented + verified end-to-end on the local testnet** (2 Des 2026, ~17:20 WIB).
+**Metadata/URI added 2 Des ~17:40 WIB** (`base_uri` param, testnet live —
+see §12/§13). **All 4 launch decisions recorded (§12)** — user delegated
+all four to Merlin on 2 Des 2026.
 Scope: chain module only. Game/Worker integration and the BNB/USDT payment
 path are **not** built here — they are documented below as integration points.
 
@@ -170,22 +173,124 @@ Fee-split proof after the two paid mints:
 Unit tests: `x/rponft/types` — fee split (all 8 prices), price lookup,
 class IDs, default-params validation (all pass).
 
-## 11. Open items / decisions needing user confirmation
+### 10b. Metadata/URI verification (2 Des 2026, ~17:40 WIB)
 
-1. **Fee destination:** `fee_collector` is currently empty, so fees stay in
-   the module account with the net. Confirm the collector address (team
-   wallet?) or keep fees in the module account and withdraw via
-   `MsgWithdraw` (gov only).
-2. **Retro_minter for mainnet:** the testnet bootstrap is bob. Mainnet must
-   set its own operator address in `app_config.go` (or leave empty for
-   gov-only retro-mints). Confirm the mainnet operator.
-3. **Class naming:** classes are `plot-crop` / `plot-livestock` /
-   `plot-metal` / `land-small` … `land-district`. Confirm these display
-   names (they are on-chain and cannot be renamed cheaply later).
-4. **Game/Worker integration** (§7) — not built yet.
-5. **BNB/USDT payment path** (§8) — not built yet.
-6. **Full retroactive run** for the 777-wallet armada + existing plots —
+- `base_uri` added as params field 7 (proto) + module-config bootstrap
+  field 3. Unit tests: `TestTokenURI` (empty base → `""`, all 8 classes,
+  missing trailing slash tolerated) + `TestBaseURIValidation` (all pass).
+- Node restarted with the rebuilt binary (height 5371 → 5374, clean log).
+  Effective params now show
+  `base_uri: https://javi77777.github.io/rpo-mining/nft/` (bootstrap; fee
+  300 bps and retro_minter bob unchanged).
+- E2E mint: `plot-metal-1` as bob, tx
+  `36E5330767B1554F95DED4AC1B49EA1EB9B610E361F492C2E21AE227E2FE808E`
+  (height 5378, code 0), minted height 5377. Token query returns
+  `uri: https://javi77777.github.io/rpo-mining/nft/plot-metal-1.json`
+  (price 1,000 RPO / fee 30 / net 970, paid, purchase). Fee split intact.
+- Metadata files generated in `~/workspace/rpo-mining/nft/`:
+  `gen-metadata.mjs` (generator for any future token), JSON for the 4
+  existing tokens (`plot-crop-1`, `land-small-1`, `plot-livestock-1`
+  retroactive/ref `armada-test-001`, `plot-metal-1`), 8 per-class SVGs in
+  `nft/img/`. All 4 JSONs validated (name, description, image URL,
+  attributes: Class/Type/Variant/Price/Fee/Origin [+Ref]).
+- Gov proposal **#2** (expedited) submitted by alice to set `base_uri`
+  on-chain durably (same value, all other params preserved):
+  submit tx `234AFA9F298ECEA64A8BF0A51C5743CF7B94588B3060415E07C0060628C304B1`
+  (height 5390, code 0). A duplicate submission (#3) was cancelled by alice
+  (tx `0722C688C416AAF08E6618EDFD6E924BD00B42AF4C8081FC70D1AF60B601E73A`,
+  code 0). Alice voted yes (tx
+  `E362B8031C8EF4BD077F86B353C1DDD043EFD1490A6F3D1969459A6027D96B4D`,
+  code 0); tally yes 1,000,000,000,000 urpo / no 0 / veto 0. Voting ends
+  **2026-12-03T10:23:34Z** (17:23 WIB); passes on 100% yes (expedited
+  threshold 66.7%). After it passes, stored params take over and the
+  config bootstrap becomes inert.
+- NOTE: tokens minted BEFORE `base_uri` was set (`plot-crop-1`,
+  `land-small-1`, `plot-livestock-1`) keep an **empty on-chain URI** — the
+  URI is written at mint time and `x/nft` has no update-URI path. Their
+  metadata JSON files exist on the site; the game/Worker must derive the
+  URL as `base_uri + display-id + ".json"` for those three tokens.
+
+## 11. Open items (remaining)
+
+1. **Game/Worker integration** (§7) — not built yet.
+2. **BNB/USDT payment path** (§8) — not built yet.
+3. **Full retroactive run** for the 777-wallet armada + existing plots —
    mechanism tested on 1 wallet only; the full run is a later phase.
-7. **NFT metadata/URI:** tokens currently have an empty URI. Decide
-   whether plot/land NFTs carry an image/metadata URI (and where it is
-   hosted) before mainnet.
+4. **Gov proposal #2** (set `base_uri` on-chain) — voting ends
+   2026-12-03T10:23:34Z; confirm it passes and stored params show the
+   value (then the config bootstrap is inert).
+5. **Metadata files live on Pages** — `nft/` is committed locally in
+   `rpo-mining` but NOT yet pushed (a replicate-push was running when it
+   was committed); the on-chain URIs 404 until the next push lands.
+   Verify `https://javi77777.github.io/rpo-mining/nft/plot-metal-1.json`
+   resolves after the push.
+
+## 12. Launch decisions (decided 2 Des 2026 — user delegated all 4 to Merlin)
+
+1. **Fee destination: EMPTY — fees stay in the module account.**
+   `fee_collector` stays `""`; the 3% fee accumulates in the module
+   account with the net and is withdrawn via gov-only `MsgWithdraw`.
+   Rationale: no team wallet was designated, and keeping the fee on-chain
+   is auditable (counters `fees_collected_urpo` / `revenue_collected_urpo`
+   + module balance). A collector can be set later by gov at any time.
+   No code change.
+2. **Retro_minter for mainnet: EMPTY (gov-only).** Mainnet `app_config.go`
+   leaves `RetroMinter` empty; only the gov authority can retro-mint.
+   Rationale: no operator wallet was designated, and retro-minting is a
+   privileged action (it mints NFTs for free) — it should not rest on a
+   single hard-coded key. For the 777-wallet retroactive run: set
+   `retro_minter` temporarily via a gov proposal, run the batches, then
+   unset it via another proposal (or leave it set until the run finishes
+   and unset it after). Testnet bootstrap (bob) is unchanged.
+   No code change.
+3. **Class names: KEEP as-is.** `plot-crop` / `plot-livestock` /
+   `plot-metal` / `land-small` / `land-medium` / `land-large` /
+   `land-prime` / `land-district`. Rationale: they are already on-chain,
+   short, self-describing, and match the game vocabulary (plot kinds +
+   land tiers). Renaming later would need a migration. No code change.
+4. **Metadata/URI: YES — JSON per token on the RPO site, base URI in
+   params.** See §13. Implemented 2 Des 2026.
+
+## 13. Metadata / URI design (`base_uri`)
+
+- **Params field:** `base_uri` (string, proto field 7, default `""`).
+  Validation: empty, or an absolute `http(s)` URL (max 256 chars).
+  Updatable by gov via `MsgUpdateParams` like any other param.
+- **URI construction** (`Params.TokenURI`, `x/rponft/types/params.go`):
+  `base_uri + <class-id>-<token-id> + ".json"` — e.g.
+  `https://javi77777.github.io/rpo-mining/nft/plot-metal-1.json`.
+  A missing trailing slash on `base_uri` is tolerated. Empty `base_uri`
+  → empty URI (previous behavior preserved).
+- **Where the URI is written:** `Keeper.MintToken` reads the effective
+  params and sets the `x/nft` token's `Uri` at mint time. The URI is
+  immutable afterwards (no update path in `x/nft`); changing `base_uri`
+  later only affects NEW mints. Pre-`base_uri` tokens keep an empty
+  on-chain URI (§10b) — the game/Worker derives their URL from
+  `base_uri` + display id.
+- **Bootstrap (testnet activation):** the module config
+  (`app/app_config.go`, `rponftmodulev1.Module.base_uri`, proto field 3)
+  provides a bootstrap value, exactly like the existing `retro_minter`
+  bootstrap. `GetParams` fills it in only while no params are stored
+  on-chain; once gov sets params, the stored value wins. This is how the
+  testnet got its `base_uri` the same day despite the 48h (24h expedited)
+  gov voting period. **Mainnet:** leave the config empty (or set the
+  custom domain's `nft/` URL) and set the on-chain value via gov.
+- **Testnet base URI:** `https://javi77777.github.io/rpo-mining/nft/`.
+  **Mainnet base URI:** TBD once the custom domain is chosen — it must
+  be `https://<custom-domain>/nft/` (same `nft/` layout, same files).
+- **Metadata files** (`~/workspace/rpo-mining/nft/`, committed locally,
+  push pending — see §11.5):
+  - `gen-metadata.mjs` — generator + class table (prices/fees mirror the
+    on-chain params). CLI: `node gen-metadata.mjs <class-id> <token-id>
+    [origin] [ref]`; `--known` regenerates the 4 existing tokens.
+  - `<class-id>-<token-id>.json` per token: `name` (e.g. `REPO Metal
+    Plot #1`), `description`, `image` (absolute URL to `nft/img/`),
+    `attributes` (Class, Type, Variant, Price (RPO), Fee (RPO), Origin,
+    Ref when present). OpenSea-compatible shape.
+  - `img/<class-id>.svg` — one 400×400 SVG per class (gradient tile,
+    class letter, name; land tiers show 1–5 bars). Placeholder art for
+    testnet; final art is still an open decision (see below).
+- **Still open for the user:** (a) final NFT artwork — the current SVGs
+  are simple placeholder tiles; (b) the mainnet base URI once the custom
+  domain is chosen (then the same `nft/` files move under that domain
+  and gov sets the new `base_uri`).

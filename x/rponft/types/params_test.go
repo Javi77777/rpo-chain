@@ -16,11 +16,77 @@ func TestDefaultParams(t *testing.T) {
 	if p.FeeBps != 300 {
 		t.Fatalf("expected fee 300 bps, got %d", p.FeeBps)
 	}
+	if p.BaseUri != "" {
+		t.Fatalf("expected empty default base_uri, got %q", p.BaseUri)
+	}
 	if len(p.PlotPrices) != 3 {
 		t.Fatalf("expected 3 plot prices, got %d", len(p.PlotPrices))
 	}
 	if len(p.LandPrices) != 5 {
 		t.Fatalf("expected 5 land prices, got %d", len(p.LandPrices))
+	}
+}
+
+// TestTokenURI enforces the metadata URI scheme (decision 4, 2 Des):
+// base_uri + <class-id>-<token-id> + ".json"; empty when no base_uri.
+func TestTokenURI(t *testing.T) {
+	p := types.DefaultParams()
+	if got := p.TokenURI("plot-crop", "1"); got != "" {
+		t.Fatalf("empty base_uri should give empty URI, got %q", got)
+	}
+	p.BaseUri = "https://javi77777.github.io/rpo-mining/nft/"
+	cases := map[string]string{
+		"plot-crop/1":      "https://javi77777.github.io/rpo-mining/nft/plot-crop-1.json",
+		"plot-livestock/1": "https://javi77777.github.io/rpo-mining/nft/plot-livestock-1.json",
+		"plot-metal/1":     "https://javi77777.github.io/rpo-mining/nft/plot-metal-1.json",
+		"land-small/1":     "https://javi77777.github.io/rpo-mining/nft/land-small-1.json",
+		"land-medium/2":    "https://javi77777.github.io/rpo-mining/nft/land-medium-2.json",
+		"land-large/3":     "https://javi77777.github.io/rpo-mining/nft/land-large-3.json",
+		"land-prime/4":     "https://javi77777.github.io/rpo-mining/nft/land-prime-4.json",
+		"land-district/5":  "https://javi77777.github.io/rpo-mining/nft/land-district-5.json",
+	}
+	for key, want := range cases {
+		var classID, tokenID string
+		for i := 0; i < len(key); i++ {
+			if key[i] == '/' {
+				classID, tokenID = key[:i], key[i+1:]
+			}
+		}
+		if got := p.TokenURI(classID, tokenID); got != want {
+			t.Fatalf("TokenURI(%q, %q) = %q, want %q", classID, tokenID, got, want)
+		}
+	}
+	// A missing trailing slash on base_uri must not break the URI.
+	p.BaseUri = "https://javi77777.github.io/rpo-mining/nft"
+	if got := p.TokenURI("plot-crop", "1"); got != "https://javi77777.github.io/rpo-mining/nft/plot-crop-1.json" {
+		t.Fatalf("TokenURI without trailing slash = %q", got)
+	}
+}
+
+func TestBaseURIValidation(t *testing.T) {
+	p := types.DefaultParams()
+	for _, good := range []string{
+		"",
+		"https://javi77777.github.io/rpo-mining/nft/",
+		"https://example.com/nft",
+		"http://localhost:8080/nft/",
+	} {
+		p.BaseUri = good
+		if err := p.Validate(); err != nil {
+			t.Fatalf("base_uri %q should validate: %v", good, err)
+		}
+	}
+	for _, bad := range []string{
+		"not a url",
+		"ftp://example.com/nft/",
+		"/relative/path/",
+		"example.com/nft/",
+		"https://",
+	} {
+		p.BaseUri = bad
+		if err := p.Validate(); err == nil {
+			t.Fatalf("base_uri %q should NOT validate", bad)
+		}
 	}
 }
 

@@ -321,6 +321,15 @@ var (
 					// over. MAINNET MUST set its own operator here (or
 					// leave empty for gov-only retro-mints).
 					RetroMinter: "rpo17n03ec0lw0pn03ducsd2a5uvpgsvt2hlts3vjd",
+					// TESTNET ONLY bootstrap: metadata JSON files live at
+					// https://javi77777.github.io/rpo-mining/nft/ so a
+					// minted token's URI is
+					// <base_uri><class-id>-<token-id>.json. Once params
+					// are set on-chain (MsgUpdateParams), the params
+					// base_uri takes over. MAINNET MUST set its own URL
+					// here (the custom domain's nft/ path) or leave empty
+					// and set it via gov.
+					BaseUri: "https://javi77777.github.io/rpo-mining/nft/",
 				}),
 			},
 			// this line is used by starport scaffolding # stargate/app/moduleConfig

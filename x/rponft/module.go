@@ -167,6 +167,7 @@ func ProvideModule(in ModuleInputs) ModuleOutputs {
 		in.NFTKeeper,
 		authority.String(),
 		in.Config.RetroMinter,
+		in.Config.BaseUri,
 	)
 
 	m := NewAppModule(in.Cdc, k)

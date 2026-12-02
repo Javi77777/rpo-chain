@@ -25,6 +25,12 @@ message Params {
   string retro_minter = 5;
   // authority (gov module account) allowed to update params.
   string authority = 6;
+  // base_uri is the base URL of the off-chain metadata JSON files, e.g.
+  // "https://javi77777.github.io/rpo-mining/nft/". A minted token's URI is
+  // base_uri + <class-id>-<token-id> + ".json". Empty means no metadata URI
+  // (tokens are minted with an empty URI). Settable by gov via
+  // MsgUpdateParams; testnet bootstraps it from the module config.
+  string base_uri = 7;
 }
 
 // VariantPrice is a variant name (plot kind / land tier) plus a price in
