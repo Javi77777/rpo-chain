@@ -314,22 +314,25 @@ var (
 			{
 				Name: rponftmodulev1.ModuleName,
 				Config: appconfig.WrapAny(&rponftmodulev1.Module{
-					// TESTNET ONLY bootstrap: bob (team test account) may
-					// retro-mint NFTs for plots/land bought before the
-					// module existed. Once params are set on-chain
-					// (MsgUpdateParams), the params retro_minter takes
-					// over. MAINNET MUST set its own operator here (or
-					// leave empty for gov-only retro-mints).
-					RetroMinter: "rpo17n03ec0lw0pn03ducsd2a5uvpgsvt2hlts3vjd",
-					// TESTNET ONLY bootstrap: metadata JSON files live at
-					// https://javi77777.github.io/rpo-mining/nft/ so a
-					// minted token's URI is
+					// MAINNET bootstrap: retro_minter left empty
+					// (gov-only) per user decision 2 Dec 2026 — the
+					// armada retroactive run sets it temporarily via
+					// gov, runs the batch, then unsets it. Testnet
+					// used bob (rpo17n03ec0lw0pn03ducsd2a5uvpgsvt2hlts3vjd)
+					// as its bootstrap operator; that value must not
+					// carry over to mainnet.
+					RetroMinter: "",
+					// MAINNET bootstrap: metadata JSON files live at
+					// https://repomining.pages.dev/nft/ (free Cloudflare
+					// Pages domain chosen by user 3 Dec 2026, replacing
+					// the testnet https://javi77777.github.io/rpo-mining/nft/).
+					// A minted token's URI is
 					// <base_uri><class-id>-<token-id>.json. Once params
 					// are set on-chain (MsgUpdateParams), the params
-					// base_uri takes over. MAINNET MUST set its own URL
-					// here (the custom domain's nft/ path) or leave empty
-					// and set it via gov.
-					BaseUri: "https://javi77777.github.io/rpo-mining/nft/",
+					// base_uri takes over. Testnet on-chain params
+					// (Gov #2) already point at github.io, so this
+					// bootstrap change does not affect the running testnet.
+					BaseUri: "https://repomining.pages.dev/nft/",
 				}),
 			},
 			// this line is used by starport scaffolding # stargate/app/moduleConfig
