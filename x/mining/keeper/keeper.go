@@ -30,6 +30,13 @@ type Keeper struct {
 	Params    collections.Item[types.Params]
 	Rentals   collections.Map[string, types.Rental]
 	TotalPaid collections.Item[string]
+
+	// Claims is the double-claim guard: an append-only record of every
+	// paid reward window, keyed by types.ClaimKey(renter, tier, claimTo)
+	// (the accrual window end). Value is the claimed amount in urpo.
+	// A claim whose window key already exists is rejected, even if the
+	// rental's LastClaimTime was ever rewound (migration/state bug).
+	Claims collections.Map[string, string]
 }
 
 // NewKeeper creates a new mining Keeper instance.
@@ -54,6 +61,7 @@ func NewKeeper(
 		Params:        collections.NewItem(sb, collections.NewPrefix(0), "params", codec.CollValue[types.Params](cdc)),
 		Rentals:       collections.NewMap(sb, collections.NewPrefix(1), "rentals", collections.StringKey, codec.CollValue[types.Rental](cdc)),
 		TotalPaid:     collections.NewItem(sb, collections.NewPrefix(2), "total_paid", collections.StringValue),
+		Claims:        collections.NewMap(sb, collections.NewPrefix(3), "claims", collections.StringKey, collections.StringValue),
 	}
 
 	schema, err := sb.Build()
@@ -126,6 +134,29 @@ func (k Keeper) GetAllRentals(ctx context.Context) ([]types.Rental, error) {
 	var out []types.Rental
 	err := k.Rentals.Walk(ctx, nil, func(key string, value types.Rental) (bool, error) {
 		out = append(out, value)
+		return false, nil
+	})
+	return out, err
+}
+
+// HasClaim reports whether the reward window ending at claimTo was
+// already claimed (and paid) for this renter + tier.
+func (k Keeper) HasClaim(ctx context.Context, renter, tier string, claimTo int64) (bool, error) {
+	return k.Claims.Has(ctx, types.ClaimKey(renter, tier, claimTo))
+}
+
+// SetClaim records a claimed reward window (window end -> claimed urpo).
+// Must be called in the same tx as the payout, so the marker and the
+// payment are committed or rolled back together (atomic).
+func (k Keeper) SetClaim(ctx context.Context, renter, tier string, claimTo int64, amount math.Int) error {
+	return k.Claims.Set(ctx, types.ClaimKey(renter, tier, claimTo), amount.String())
+}
+
+// GetAllClaims returns every recorded claim window (key -> claimed urpo).
+func (k Keeper) GetAllClaims(ctx context.Context) (map[string]string, error) {
+	out := make(map[string]string)
+	err := k.Claims.Walk(ctx, nil, func(key string, value string) (bool, error) {
+		out[key] = value
 		return false, nil
 	})
 	return out, err

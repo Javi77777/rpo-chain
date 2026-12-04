@@ -18,6 +18,7 @@ var (
 	ErrFreeTierOnly     = errorsmod.Register(ModuleName, 8, "free rigs are only available for free, h1, h5, junior and mini tiers")
 	ErrNothingToClaim   = errorsmod.Register(ModuleName, 9, "nothing to claim")
 	ErrHolderTierOnly   = errorsmod.Register(ModuleName, 10, "holder tiers (h1/h5) must be activated by the operator")
+	ErrAlreadyClaimed   = errorsmod.Register(ModuleName, 11, "mining reward window already claimed")
 )
 
 // Wrapf wraps an error with a formatted message.

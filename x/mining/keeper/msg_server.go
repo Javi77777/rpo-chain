@@ -107,6 +107,26 @@ func (ms msgServer) ClaimRewards(ctx context.Context, msg *types.MsgClaimRewards
 		return nil, types.ErrNothingToClaim
 	}
 
+	// Double-claim guard (defense-in-depth, L1 hardening 5 Des 2026):
+	// the accrual window ending at claimTo may only ever be paid once.
+	// The marker is checked before any payout and written in the same
+	// tx as the payout, so marker + payment commit or roll back together.
+	// Normally LastClaimTime already blocks a second claim (pending = 0);
+	// this marker additionally catches a re-claim if LastClaimTime was
+	// ever rewound (state migration / snapshot-restore bug).
+	now := sdkCtx.BlockTime().Unix()
+	claimTo := now
+	if claimTo > rental.EndTime {
+		claimTo = rental.EndTime
+	}
+	alreadyClaimed, err := ms.HasClaim(ctx, msg.Renter, msg.Tier, claimTo)
+	if err != nil {
+		return nil, err
+	}
+	if alreadyClaimed {
+		return nil, types.ErrAlreadyClaimed
+	}
+
 	// Pool must cover the payout.
 	pool := ms.PoolBalance(ctx)
 	if pool.Amount.LT(pending) {
@@ -122,12 +142,12 @@ func (ms msgServer) ClaimRewards(ctx context.Context, msg *types.MsgClaimRewards
 		return nil, err
 	}
 
-	// Advance the claim clock to now (capped at end time) and record total.
-	now := sdkCtx.BlockTime().Unix()
-	claimTo := now
-	if claimTo > rental.EndTime {
-		claimTo = rental.EndTime
+	// Record the claimed window marker atomically with the payout.
+	if err := ms.SetClaim(ctx, msg.Renter, msg.Tier, claimTo, pending); err != nil {
+		return nil, err
 	}
+
+	// Advance the claim clock to now (capped at end time) and record total.
 	rental.LastClaimTime = claimTo
 	claimed, _ := math.NewIntFromString(rental.TotalClaimedUrpo)
 	rental.TotalClaimedUrpo = claimed.Add(pending).String()

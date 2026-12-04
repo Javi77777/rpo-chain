@@ -1,5 +1,7 @@
 package types
 
+import "strconv"
+
 const (
 	// ModuleName defines the mining module name.
 	ModuleName = "mining"
@@ -41,4 +43,14 @@ func RentalKey(renter, tier string) []byte {
 // RentalPrefix returns the store key prefix for one renter's rentals.
 func RentalPrefix(renter string) []byte {
 	return []byte(renter + "/")
+}
+
+// ClaimKey returns the store key for one claimed reward window:
+// renter + "/" + tier + "/" + claim_to_unix (the accrual window end).
+// A window is identified by its end timestamp: after a successful claim
+// LastClaimTime is advanced to claimTo, so a later legitimate claim for
+// the same rental always has a strictly larger claimTo. A duplicate key
+// therefore means the exact same window is being paid twice.
+func ClaimKey(renter, tier string, claimTo int64) string {
+	return renter + "/" + tier + "/" + strconv.FormatInt(claimTo, 10)
 }
