@@ -136,11 +136,19 @@ Response fields for the mints include `class_id`, `token_id`, `price_urpo`,
   module-account permission, config with bootstrap `retro_minter`) and
   `app/app.go` (`RPONFTKeeper` via depinject; `NFTKeeper` injected into the
   module inputs).
-- **Store upgrade:** the module was added after genesis, so its store was
-  registered with a one-time `UpgradeStoreLoader` at height **5188**
-  (chain's last committed version was 5187). The loader only fires when
-  `upgradeHeight == lastVersion+1`. After height 5188 it is a no-op.
-  Do not remove it without checking the live chain height.
+- **Store upgrade (REMOVED 2026-12-05):** the module was added after
+  genesis, so its store was originally registered with a one-time
+  `UpgradeStoreLoader` at height **5188**. That loader was removed from
+  `app/app.go` on 2026-12-05 because the rponft store already exists in
+  the DB of both live chains (mainnet: from genesis; testnet: added by
+  the recovery binary at height 3159), so it served no purpose — and it
+  was a brick risk: it only fires at node startup when
+  `lastVersion+1 == 5188`, and then IAVL rejects the load ("initial
+  version set to 5188, but found earlier version 1"), so a restart
+  landing exactly on lastVersion 5187 would have made the node
+  unstartable. Crossing height 5188 while running was always harmless
+  (the loader is only consulted at startup). No store upgrade is needed
+  for rponft anymore.
 - Default genesis added to repo `genesis.json` (fresh chains only; the live
   chain got its state from lazy defaults + the store upgrade).
 - Gov params untouched: Gov #1 mining params still live

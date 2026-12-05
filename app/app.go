@@ -18,7 +18,6 @@ import (
 	_ "cosmossdk.io/x/nft/module" // import for side-effects
 	_ "cosmossdk.io/x/upgrade"    // import for side-effects
 	upgradekeeper "cosmossdk.io/x/upgrade/keeper"
-	upgradetypes "cosmossdk.io/x/upgrade/types"
 	abci "github.com/cometbft/cometbft/abci/types"
 	dbm "github.com/cosmos/cosmos-db"
 	"github.com/cosmos/cosmos-sdk/baseapp"
@@ -306,15 +305,18 @@ func New(
 		return app.App.InitChainer(ctx, req)
 	})
 
-	// One-time store upgrade: the rponft module was added after genesis, so
-	// its store must be registered at the NEXT height (chain's last committed
-	// version was 5187 when the module was built, so upgrade at 5188).
-	// The loader only fires when upgradeHeight == lastVersion+1.
-	// After height 5188 this is a no-op. Do NOT remove it without checking
-	// the live chain height.
-	app.SetStoreLoader(upgradetypes.UpgradeStoreLoader(5188, &storetypes.StoreUpgrades{
-		Added: []string{"rponft"},
-	}))
+	// NOTE (2026-12-05): the one-time UpgradeStoreLoader for the rponft
+	// store (height 5188) was REMOVED. The rponft store already exists in
+	// the DB of both live chains (mainnet: from genesis; testnet: added by
+	// the recovery binary at height 3159), so the loader serves no purpose.
+	// Worse, it was a brick risk: UpgradeStoreLoader only fires at node
+	// startup when lastVersion+1 == 5188, and then LoadStoreWithInitialVersion
+	// sets initialVersion 5188 on a tree whose first version is 1, which
+	// IAVL rejects ("initial version set to 5188, but found earlier
+	// version 1") — a restart landing exactly on lastVersion 5187 would
+	// make the node unstartable. Crossing height 5188 while running was
+	// always harmless (the loader is only consulted at startup).
+	// No store upgrade is needed for rponft anymore.
 
 	if err := app.Load(loadLatest); err != nil {
 		return nil, err
