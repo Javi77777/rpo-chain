@@ -83,6 +83,7 @@ import (
 	p2pkeeper "github.com/Javi77777/rpo-chain/x/p2p/keeper"
 	_ "github.com/Javi77777/rpo-chain/x/rponft"
 	rponftkeeper "github.com/Javi77777/rpo-chain/x/rponft/keeper"
+	"github.com/Javi77777/rpo-chain/x/validatorwhitelist"
 
 	// this line is used by starport scaffolding # stargate/app/moduleImport
 
@@ -272,6 +273,22 @@ func New(
 
 	// build app
 	app.App = appBuilder.Build(db, traceStore, baseAppOptions...)
+
+	// Validator whitelist (owner decision 2026-12-08): only the 10
+	// allowlisted validator operators (validator1 + v2..v10) may create new
+	// validators. The default ante handler is installed by app wiring during
+	// Build; wrap it with the whitelist decorator. The decorator rejects
+	// MsgCreateValidator from non-whitelisted operators (including when
+	// nested in authz exec / gov / group proposals) before signature
+	// verification, in both CheckTx and DeliverTx. Delegate, undelegate,
+	// redelegate, bank, gov, rponft and all other messages pass through
+	// untouched, and existing validators can always unbond/delegate.
+	// Fail loudly if the default handler is somehow not installed: running
+	// without an ante handler would skip signature verification entirely.
+	if app.AnteHandler() == nil {
+		panic("validatorwhitelist: default ante handler not installed by app wiring")
+	}
+	app.SetAnteHandler(validatorwhitelist.NewAnteHandler(app.AnteHandler(), app.appCodec))
 
 	// register legacy modules
 	if err := app.registerIBCModules(appOpts); err != nil {
