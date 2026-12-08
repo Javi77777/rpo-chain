@@ -1,9 +1,9 @@
 // Package validatorwhitelist enforces the validator allowlist decided by
-// the chain owner on 2026-12-08: only the 10 listed validator operators
-// (validator1 + v2..v10) may create new validators. The check runs in an
-// AnteHandler decorator, so it applies to every transaction path that can
-// carry a MsgCreateValidator — direct, authz exec, gov proposals and group
-// proposals — in both CheckTx and DeliverTx.
+// the chain owner on 2026-12-08: only the single listed validator operator
+// (validator1 of the rebuilt chain) may create new validators. The check
+// runs in an AnteHandler decorator, so it applies to every transaction path
+// that can carry a MsgCreateValidator — direct, authz exec, gov proposals
+// and group proposals — in both CheckTx and DeliverTx.
 //
 // It does NOT touch any other message: MsgDelegate, MsgUndelegate,
 // MsgBeginRedelegate, bank sends, gov votes, rponft, etc. keep working, and
@@ -21,13 +21,11 @@
 // validator set is already allowlisted. A chain recovery from a genesis
 // export works the same way (exported validators are the live ones).
 //
-// NOTE (owner decision 2026-12-08 ~09:04 WIB): the OLD v1 wallet
-// (rpo1hg6cs9h4ej8cepwevas8hcww8fjug7vxyykxfu) is DELIBERATELY excluded:
-// its phrase lives on the Altare server (leak risk, same as the earlier
-// phrase incident) — if it were whitelisted and leaked, an attacker could
-// create a validator with the leaked key. The CURRENT validator1
-// (rpovaloper1sqm5jt649taj49yfrymua2f8ag3dtajeazwfua, bonded 9,000,000 RPO)
-// stays whitelisted.
+// NOTE (owner decision 2026-12-08, chain rebuild): the rebuilt chain has
+// exactly ONE validator. The allowlist holds only its operator address
+// (rpovaloper18gvumhr5094sqxp2506z9s87c0vhcyk6ds3wqd). The 10 operators of
+// the previous chain (validator1 + v2..v10) are NOT listed: their keys and
+// the old chain are retired with the rebuild.
 package validatorwhitelist
 
 import (
@@ -47,37 +45,19 @@ import (
 // AllowedValidators is the hardcoded allowlist of validator operator
 // addresses (bech32, rpovaloper prefix) permitted to create validators.
 //
-//   - validator1: the live validator (rpo-node), bonded 9,000,000 RPO.
-//   - v2..v10: the nine funded validator wallets (1,000,000 RPO each).
+//   - validator1: the single validator of the rebuilt chain (rpo-node),
+//     account rpo18gvumhr5094sqxp2506z9s87c0vhcyk6vrzyrr, bonded
+//     15,000,000 RPO.
 //
-// The OLD v1 wallet (rpo1hg6cs9h4ej8cepwevas8hcww8fjug7vxyykxfu) is NOT
-// listed, by owner decision 2026-12-08: its phrase is on the Altare server.
-// The valoper addresses were derived from the account (rpo1...) addresses
-// by re-encoding the same 20-byte key with the "rpovaloper" prefix and a
-// fresh bech32 checksum; the conversion was verified against the live chain,
-// which returns exactly rpovaloper1sqm5jt649taj49yfrymua2f8ag3dtajeazwfua
-// for validator1.
+// The 10 operators of the previous chain (validator1 + v2..v10) are NOT
+// listed: the old chain is retired with the rebuild. The valoper address
+// was derived from the account (rpo1...) address by re-encoding the same
+// 20-byte key with the "rpovaloper" prefix and a fresh bech32 checksum;
+// the conversion was verified with an independent bech32 implementation
+// (and cross-checked against the old chain's known-good conversion).
 var AllowedValidators = []string{
-	// validator1 (live, rpo-node)
-	"rpovaloper1sqm5jt649taj49yfrymua2f8ag3dtajeazwfua",
-	// v2
-	"rpovaloper15wxw65s8wnjz6a7n65ral8jq2ewf5nd2tztt5e",
-	// v3
-	"rpovaloper1fquf9uav3lc5395yu0dlfw5m7l6779hfjs2awd",
-	// v4
-	"rpovaloper135m6sltf6tlpqghrhnc4z0m7mqaxrrcwmuw7dq",
-	// v5
-	"rpovaloper16gtgluzn053a0laztrc6dytwq8kvvmrchrvye4",
-	// v6
-	"rpovaloper1zszxrk3y0tvdcagy4ks8dqzg0557yz3300lxxp",
-	// v7
-	"rpovaloper1k6g38tnh37a668m6whyj90070cs5g640mgkcpl",
-	// v8
-	"rpovaloper1kf78ng5n245qs3y3knza0mml46gvsk6nav5a0g",
-	// v9
-	"rpovaloper1e7fj578ftxaz87aq0p9wzwfusdjstu5r53um5a",
-	// v10
-	"rpovaloper1p0kx27rzzpfthp9mx6nlu6feequhnwn5qhzhur",
+	// validator1 (single validator of the rebuilt chain, rpo-node)
+	"rpovaloper18gvumhr5094sqxp2506z9s87c0vhcyk6ds3wqd",
 }
 
 // validatorAddrLen is the byte length of a validator operator address
@@ -126,7 +106,7 @@ func checkCreateValidator(msg *stakingtypes.MsgCreateValidator) error {
 	if _, ok := allowedSet[msg.ValidatorAddress]; !ok {
 		return errorsmod.Wrapf(
 			sdkerrors.ErrUnauthorized,
-			"validator %s is not whitelisted: only the 10 allowlisted validator operators may create validators",
+			"validator %s is not whitelisted: only the allowlisted validator operator may create validators",
 			msg.ValidatorAddress,
 		)
 	}
