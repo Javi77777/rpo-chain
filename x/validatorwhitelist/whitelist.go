@@ -47,7 +47,7 @@ import (
 //
 //   - validator1: the single validator of the rebuilt chain (rpo-node),
 //     account rpo18gvumhr5094sqxp2506z9s87c0vhcyk6vrzyrr, bonded
-//     15,000,000 RPO.
+//     200,000,000 RPO.
 //
 // The 10 operators of the previous chain (validator1 + v2..v10) are NOT
 // listed: the old chain is retired with the rebuild. The valoper address
